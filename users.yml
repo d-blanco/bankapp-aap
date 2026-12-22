@@ -1,0 +1,29 @@
+---
+- name: Manage the bankapp ops users
+  hosts: bankapp
+  become: true
+
+  tasks:
+    - name: Create the ops group
+      ansible.builtin.group:
+        name: "{{ ops_group }}"
+        state: present
+
+    - name: Create the ops users
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        groups: "{{ ops_group }}"
+        append: true
+        state: present
+      loop: "{{ ops_users }}"
+
+    - name: Grant sudo to users who need it
+      ansible.builtin.copy:
+        content: "{{ item.name }} ALL=(ALL) NOPASSWD: ALL\n"
+        dest: "/etc/sudoers.d/bankapp-{{ item.name }}"
+        owner: root
+        group: root
+        mode: "0440"
+        validate: /usr/sbin/visudo -cf %s
+      loop: "{{ ops_users }}"
+      when: item.sudo

@@ -1,0 +1,7 @@
+---
+ops_group: bankops
+ops_users:
+  - name: auditor
+    sudo: false
+  - name: alice
+    sudo: true

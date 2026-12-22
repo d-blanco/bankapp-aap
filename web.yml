@@ -1,0 +1,41 @@
+---
+- name: Configure the bankapp web tier
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Install Apache
+      ansible.builtin.dnf:
+        name: httpd
+        state: present
+
+    - name: Hide the Apache version in headers
+      ansible.builtin.lineinfile:
+        path: /etc/httpd/conf/httpd.conf
+        regexp: "^ServerTokens"
+        line: ServerTokens Prod
+        validate: /usr/sbin/httpd -t -f %s
+      notify: Restart httpd
+
+    - name: Deploy the status page
+      ansible.builtin.copy:
+        content: |
+          <h1>Harbor Point Bank - bankapp</h1>
+          <p>Server: {{ inventory_hostname }}</p>
+          <p>Deployed by: Ansible Automation Platform</p>
+        dest: /var/www/html/index.html
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Start and enable Apache
+      ansible.builtin.service:
+        name: httpd
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart httpd
+      ansible.builtin.service:
+        name: httpd
+        state: restarted

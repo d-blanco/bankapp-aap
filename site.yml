@@ -1,0 +1,6 @@
+---
+- name: Manage the ops users
+  ansible.builtin.import_playbook: users.yml
+
+- name: Configure the web tier
+  ansible.builtin.import_playbook: web.yml
